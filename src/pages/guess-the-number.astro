@@ -1,0 +1,93 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout title="Adivina el número">
+    <h1 class="mb-6">Adivina el número</h1>
+    <p class="mb-6 text-lg">
+        Pensé un número entre <strong>1</strong> y <strong>100</strong>. ¡Intenta adivinarlo!
+    </p>
+
+    <div class="flex flex-col gap-4 max-w-sm">
+        <div class="flex gap-2">
+            <input
+                id="guess-input"
+                type="number"
+                min="1"
+                max="100"
+                placeholder="Escribe tu número"
+                class="w-full px-4 py-2 text-black rounded"
+            />
+            <button id="guess-btn" class="btn">Adivinar</button>
+        </div>
+
+        <p id="message" class="text-lg min-h-8"></p>
+        <p id="attempts" class="text-sm opacity-80">Intentos: 0</p>
+
+        <button id="reset-btn" class="btn hidden">Jugar de nuevo</button>
+    </div>
+
+    <script>
+        let target = Math.floor(Math.random() * 100) + 1;
+        let attempts = 0;
+        let finished = false;
+
+        const input = document.getElementById('guess-input') as HTMLInputElement;
+        const guessBtn = document.getElementById('guess-btn') as HTMLButtonElement;
+        const resetBtn = document.getElementById('reset-btn') as HTMLButtonElement;
+        const message = document.getElementById('message') as HTMLParagraphElement;
+        const attemptsEl = document.getElementById('attempts') as HTMLParagraphElement;
+
+        function setMessage(text: string) {
+            message.textContent = text;
+        }
+
+        function checkGuess() {
+            if (finished) return;
+
+            const value = Number(input.value);
+
+            if (!input.value || Number.isNaN(value) || value < 1 || value > 100) {
+                setMessage('Por favor ingresa un número válido entre 1 y 100.');
+                return;
+            }
+
+            attempts++;
+            attemptsEl.textContent = `Intentos: ${attempts}`;
+
+            if (value === target) {
+                setMessage(`¡Correcto! El número era ${target}. Lo lograste en ${attempts} intento${attempts === 1 ? '' : 's'}.`);
+                finished = true;
+                guessBtn.disabled = true;
+                input.disabled = true;
+                resetBtn.classList.remove('hidden');
+            } else if (value < target) {
+                setMessage('Más alto ⬆️');
+            } else {
+                setMessage('Más bajo ⬇️');
+            }
+
+            input.value = '';
+            input.focus();
+        }
+
+        function resetGame() {
+            target = Math.floor(Math.random() * 100) + 1;
+            attempts = 0;
+            finished = false;
+            attemptsEl.textContent = 'Intentos: 0';
+            setMessage('');
+            input.value = '';
+            input.disabled = false;
+            guessBtn.disabled = false;
+            resetBtn.classList.add('hidden');
+            input.focus();
+        }
+
+        guessBtn.addEventListener('click', checkGuess);
+        resetBtn.addEventListener('click', resetGame);
+        input.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') checkGuess();
+        });
+    </script>
+</Layout>
